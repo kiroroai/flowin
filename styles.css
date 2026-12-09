@@ -1,23 +1,26 @@
-/* Flowin v0.2, design decisions in DESIGN.md.
-   Palette reason: warm charcoal + bone + one marigold accent (studio tally
-   lamp), accent only on the Open action and the active nav marker.
-   No gradients: hierarchy comes from the Archivo display face, the take
-   numbers, and weight, not from glow or colour washes. */
+/* Flowin v0.3, design decisions in DESIGN.md.
+   Light, clean, minimalist in the iPhone/Mac system language, at the
+   owner's explicit request. Same token names and roles as v0.2, new
+   values: page grey, white cards, near-black text, one system blue used
+   only on the Open action, the active marker, and the favourite star.
+   No gradients. One very soft shadow, on cards and the active segment
+   only, as an elevation marker. System font only, no webfont. */
 :root{
-  --ink:#12100d;
-  --surface:#1c1915;
-  --surface-2:#26221c;
-  --line:#37312a;
-  --bone:#ece7dd;
-  --bone-dim:#b6afa1;
-  --accent:#e9a13b;
-  --accent-ink:#1d1503;
-  --danger:#e07a5f;
-  --radius-control:10px;
-  --radius-card:14px;
-  --radius-panel:18px;
-  --font-display:"Archivo",system-ui,sans-serif;
-  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --ink:#f5f5f7;
+  --surface:#ffffff;
+  --surface-2:#e9e9ec;
+  --line:#e3e3e8;
+  --bone:#1d1d1f;
+  --bone-dim:#6e6e73;
+  --accent:#0071e3;
+  --accent-ink:#ffffff;
+  --danger:#d70015;
+  --shadow-card:0 1px 3px rgba(29,29,31,.06);
+  --radius-control:12px;
+  --radius-card:20px;
+  --radius-panel:24px;
+  --font-display:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
+  --font-body:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{overflow-x:clip}
@@ -30,7 +33,7 @@ h1,h2{font-family:var(--font-display);letter-spacing:-0.01em}
 .app{display:flex;min-height:100vh}
 
 /* Sidebar */
-.sidebar{width:228px;flex:0 0 228px;background:var(--ink);border-right:1px solid var(--line);
+.sidebar{width:228px;flex:0 0 228px;background:var(--surface);border-right:1px solid var(--line);
   display:flex;flex-direction:column;padding:18px 14px;position:sticky;top:0;height:100vh}
 .brand{display:flex;align-items:center;gap:9px;padding:2px 8px 20px}
 .brand-mark{width:26px;height:26px;fill:var(--accent)}
@@ -40,11 +43,11 @@ h1,h2{font-family:var(--font-display);letter-spacing:-0.01em}
 .nav-btn{display:flex;gap:11px;align-items:center;width:100%;background:none;border:0;color:var(--bone-dim);
   padding:11px 10px;border-radius:var(--radius-control);text-align:left;min-height:44px}
 .nav-btn svg{width:19px;height:19px;flex:0 0 19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.nav-btn:hover{color:var(--bone);background:var(--surface)}
+.nav-btn:hover{color:var(--bone);background:var(--ink)}
 .nav-btn:active{background:var(--surface-2)}
 .nav-btn.active{color:var(--accent);font-weight:700}
 .side-bottom{margin-top:auto;display:grid;gap:14px}
-.session-note{font-size:12.5px;color:var(--bone-dim);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:11px 12px}
+.session-note{font-size:12.5px;color:var(--bone-dim);background:var(--ink);border:1px solid var(--line);border-radius:var(--radius-card);padding:11px 12px}
 .session-note b{color:var(--bone)}
 .profile-chip{display:flex;gap:10px;align-items:center;font-size:13.5px}
 .avatar-dot{background:var(--accent);color:var(--accent-ink);border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-weight:800;font-family:var(--font-display)}
@@ -69,25 +72,25 @@ h1{font-size:27px;line-height:1.15;margin:0 0 6px;overflow-wrap:break-word;min-w
 /* Buttons: one primary (marigold, the key action), one secondary, one danger */
 .primary{background:var(--accent);color:var(--accent-ink);border:0;border-radius:var(--radius-control);
   padding:12px 18px;font-weight:700;min-height:48px}
-.primary:hover{background:#f2b155}
-.primary:active{background:#d18d2c}
+.primary:hover{background:#0066cc}
+.primary:active{background:#0055b3}
 .secondary{background:var(--surface-2);color:var(--bone);border:1px solid var(--line);border-radius:var(--radius-control);padding:11px 15px;min-height:48px}
 .secondary:active{background:var(--surface)}
 .danger{background:none;color:var(--danger);border:1px solid var(--danger);border-radius:var(--radius-control);padding:11px 15px;min-height:48px}
 
 /* Segmented service switcher: two services, one control, not a pile of pills */
-.segmented{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:20px;max-width:520px}
-.seg{flex:1;background:none;border:0;color:var(--bone-dim);border-radius:8px;padding:11px 10px;min-height:48px;font-weight:600}
-.seg b{background:var(--surface-2);border-radius:6px;padding:0 8px;margin-left:4px;font-weight:700}
-.seg.active{background:var(--surface-2);color:var(--bone)}
-.seg.active b{background:var(--ink);color:var(--accent)}
+.segmented{display:flex;background:var(--surface-2);border-radius:12px;padding:3px;gap:4px;margin-bottom:20px;max-width:520px}
+.seg{flex:1;background:none;border:0;color:var(--bone-dim);border-radius:9px;padding:11px 10px;min-height:48px;font-weight:600}
+.seg b{background:rgba(29,29,31,.07);border-radius:6px;padding:0 8px;margin-left:4px;font-weight:700}
+.seg.active{background:var(--surface);color:var(--bone);box-shadow:var(--shadow-card)}
+.seg.active b{background:var(--surface-2);color:var(--accent)}
 
 /* Account cards: the take number is the identity, not an icon in a box */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:12px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:16px;display:grid;gap:7px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:16px;display:grid;gap:7px;box-shadow:var(--shadow-card)}
 .card-top{display:flex;justify-content:space-between;align-items:flex-start}
-.take{font-family:var(--font-display);font-weight:800;font-size:30px;line-height:1;color:var(--surface-2);
-  -webkit-text-stroke:1.5px var(--bone-dim)}
+.take{font-family:var(--font-display);font-weight:800;font-size:30px;line-height:1;color:var(--surface);
+  -webkit-text-stroke:1.5px var(--line)}
 .card.favorite .take{color:var(--accent);-webkit-text-stroke:0}
 .star{background:none;border:0;color:var(--bone-dim);font-size:21px;padding:6px;min-width:44px;min-height:44px;margin:-8px -8px 0 0}
 .star.fav{color:var(--accent)}
@@ -113,7 +116,7 @@ h1{font-size:27px;line-height:1.15;margin:0 0 6px;overflow-wrap:break-word;min-w
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-panel);padding:20px;display:grid;gap:14px;max-width:760px}
 .panel h2{margin:0;font-size:19px}
 .field{display:grid;gap:6px;color:var(--bone-dim);font-size:13.5px}
-.field input,.field select,.field textarea{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-control);color:var(--bone);padding:12px;font:inherit;min-height:48px}
+.field input,.field select,.field textarea{background:var(--ink);border:1px solid var(--line);border-radius:var(--radius-control);color:var(--bone);padding:12px;font:inherit;min-height:48px}
 .badge{display:inline-block;background:var(--surface-2);border-radius:6px;padding:2px 9px;font-size:12.5px;color:var(--bone-dim);margin-right:6px}
 .empty{color:var(--bone-dim);background:var(--surface);border:1px dashed var(--line);border-radius:var(--radius-card);padding:18px}
 hr{border:0;border-top:1px solid var(--line);width:100%}
@@ -121,7 +124,7 @@ code{color:var(--accent)}
 
 /* Dialog and toast */
 dialog{background:var(--surface);color:var(--bone);border:1px solid var(--line);border-radius:var(--radius-panel);width:min(92vw,430px)}
-dialog::backdrop{background:rgba(8,6,4,.7)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
 .dialog-box{display:grid;gap:13px}
 .dialog-box h2{margin:0}
 .dialog-error{color:var(--danger);margin:0}
@@ -142,7 +145,7 @@ dialog::backdrop{background:rgba(8,6,4,.7)}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .card{padding:13px}
   .take{font-size:25px}
-  .bottombar{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--ink);border-top:1px solid var(--line);
+  .bottombar{display:flex;position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);
     padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:40}
   .bottombar .nav-btn{flex:1;display:grid;place-items:center;gap:1px;padding:7px 0;min-height:52px;width:auto}
   .bottombar .nav-btn svg{width:20px;height:20px}
