@@ -50,6 +50,17 @@ HP (browser)
   auth bawaan reverse proxy). URL sesi tanpa auth = siapa pun bisa memakai
   akun-akun yang sudah login.
 
+## Status implementasi (9 Des 2026)
+
+Session server v1 sudah dibangun (`session-server/server.js`, tanpa Docker):
+satu Chromium per akun, profil persisten per folder, stream screencast ke
+HP, token auth, batas 2 sesi, idle sleep 15 menit, stop graceful via
+`Browser.close`. Mekanisme isolasi dan persistensi **terbukti lokal 8/8**
+(`session-server/test-isolation.js`, halaman tes `/whoami`, tanpa login
+Google). Yang belum terbukti tinggal gerbang tes di bawah, dan itu butuh
+keputusan hosting: IP tempat server berjalan adalah satu-satunya variabel
+yang belum diuji ke Google.
+
 ## Gerbang tes sebelum scale (wajib berurutan)
 
 1. **1 akun Flow** di server: login Google lolos? Masih login setelah container

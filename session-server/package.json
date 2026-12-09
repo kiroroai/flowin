@@ -1,0 +1,1 @@
+{"dependencies":{"ws":"^8.18.0"},"description":"Flowin session server: one persistent Chromium profile per account, streamed to the phone browser. See ../docs/ARSITEKTUR.md.","main":"server.js","name":"flowin-session-server","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}

@@ -1,3 +1,4 @@
 session-server/profiles/
+session-server/node_modules/
 *.log
 .DS_Store
