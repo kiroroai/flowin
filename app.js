@@ -66,9 +66,17 @@ function visibleAccounts() {
     .sort((x, y) => x.order - y.order);
 }
 
+function isBoxViewUrl(base) {
+  // Simular Box live view: one shared desktop screen. Opening the pasted
+  // link as-is shows the box, where the account's own Chrome profile runs.
+  try { return new URL(base).hostname.includes("simular.ai"); } catch { return false; }
+}
+
 function openAccount(a) {
   const base = (state.sessionUrl || "").replace(/\/$/, "");
-  if (base) {
+  if (base && isBoxViewUrl(base)) {
+    window.open(base, "_blank");
+  } else if (base) {
     // Isolated cloud session: one persistent browser profile per account id.
     // The pasted base may carry query params (e.g. ?token=...); merge them
     // properly instead of gluing the path behind them.
@@ -121,7 +129,7 @@ function renderAccounts() {
     card.querySelector("h3").textContent = a.name;
     card.querySelector(".svc").textContent = cfg.label;
     card.querySelector(".status").textContent = state.sessionUrl
-      ? "Sesi cloud: profil sendiri di server"
+      ? (isBoxViewUrl(state.sessionUrl) ? "Sesi cloud: Simular Box" : "Sesi cloud: profil sendiri di server")
       : "Sesi belum terhubung";
     const open = document.createElement("button");
     open.className = "primary open-btn"; open.textContent = cfg.openLabel;
