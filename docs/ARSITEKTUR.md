@@ -65,6 +65,12 @@ yang belum diuji ke Google.
 
 1. **1 akun Flow** di server: login Google lolos? Masih login setelah container
    restart? Generate video di Flow berhasil dari IP server?
+   **LULUS 9 Des 2026 di Simular Box** (IP Chicago, AS, Latitude.sh):
+   login diterima, Flow meminta verifikasi usia sekali (dikerjakan pemilik),
+   login tetap nempel setelah Chrome dimatikan total dan dinyalakan lagi
+   dengan profil khusus yang sama, dan satu video tes Veo 3.1 Lite berhasil
+   dibuat dari IP itu. Profil tes tersimpan di box (`flowin-profiles/flow-1`,
+   box sudah di-save dan hibernate; total biaya tes 42 kredit Simular).
 2. **3 akun**: profil benar-benar tidak tertukar; batas 2 sesi bersamaan aman.
 3. Baru tambah akun sisanya + hubungkan tombol Open dashboard ke session server
    (Settings → Session server URL).
