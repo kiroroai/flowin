@@ -3,7 +3,7 @@
 **Flowin** adalah versi web (mobile-first) dari konsep Flowpilot: manajer banyak akun
 **Google Flow** dan **ElevenLabs** dalam satu dashboard yang bisa dibuka dari HP.
 
-Project ini ditulis dari nol (clean-room) — bukan salinan kode Flowpilot.
+Project ini ditulis dari nol (clean-room), bukan salinan kode Flowpilot.
 
 ## Kenapa bukan sekadar halaman web biasa?
 
@@ -11,26 +11,26 @@ Cookie login `google.com` / `elevenlabs.io` dibagi ke seluruh tab dalam satu pro
 browser, jadi 29 akun tidak bisa login bersamaan di satu browser HP.
 Flowin memisahkannya di level yang benar:
 
-- **Dashboard (repo ini)** — daftar akun, favorit, Prompt Library, Storyboard, TTS.
+- **Dashboard (repo ini)**, daftar akun, favorit, Prompt Library, Storyboard, TTS.
   Berjalan 100% di browser HP, data tersimpan di `localStorage` perangkat sendiri.
   Tidak ada password/cookie yang disimpan dashboard.
-- **Session server** (`session-server/`) — satu Chromium per akun di server, tiap
+- **Session server** (`session-server/`), satu Chromium per akun di server, tiap
   akun dengan folder profil persisten sendiri (`profiles/<account-id>/`), layarnya
   di-stream ke HP. Login sekali per akun, cookie awet di profil akun itu.
-  Sesi dibuka saat akun dipilih dan ditidurkan saat idle — di HP hanya 1–2 sesi
+  Sesi dibuka saat akun dipilih dan ditidurkan saat idle, di HP hanya 1–2 sesi
   aktif dalam satu waktu.
 
 Detail: [`docs/ARSITEKTUR.md`](docs/ARSITEKTUR.md)
 
-## Scope v0.1
+## Scope v0.2
 
 | Layanan | Akun awal | Status |
 | --- | --- | --- |
 | Google Flow | 19 | Dashboard ✅ · Cloud session: scaffold |
 | ElevenLabs | 10 | Dashboard ✅ · Cloud session: scaffold |
 
-Layanan lain (Claude, ChatGPT, Gemini, Suno, Dola) sengaja **tidak** dibuat —
-pemilik project hanya memakai Flow + ElevenLabs untuk produksi YouTube.
+Layanan lain (Claude, ChatGPT, Gemini, Suno, Dola) sengaja **tidak** dibuat.
+Pemilik project hanya memakai Flow + ElevenLabs untuk produksi YouTube.
 
 ## Menjalankan dashboard
 
@@ -55,4 +55,4 @@ atau deploy folder ini ke GitHub Pages / Vercel / Netlify apa adanya.
 
 ## Lisensi
 
-MIT — lihat `LICENSE`.
+MIT, lihat `LICENSE`.

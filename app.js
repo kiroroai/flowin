@@ -1,19 +1,19 @@
 "use strict";
-/* Flowin v0.1 — clean-room web manager for Google Flow + ElevenLabs accounts.
+/* Flowin v0.1, clean-room web manager for Google Flow + ElevenLabs accounts.
    All data lives in localStorage on the user's own device. No credentials are
    ever stored: login happens inside each service's own (isolated) session. */
 
 const SERVICES = {
   flow: {
     label: "Google Flow",
-    openLabel: "Open Flow",
+    openLabel: "Buka Flow",
     url: "https://labs.google/fx/tools/flow",
     icon: "▶",
     starterNames: Array.from({ length: 19 }, (_, i) => "Flow " + (i + 1)),
   },
   elevenlabs: {
     label: "ElevenLabs",
-    openLabel: "Open ElevenLabs",
+    openLabel: "Buka ElevenLabs",
     url: "https://elevenlabs.io/app/speech-synthesis",
     icon: "♪",
     starterNames: Array.from({ length: 10 }, (_, i) => "ElevenLabs " + (i + 1)),
@@ -73,7 +73,7 @@ function openAccount(a) {
     window.open(base + "/session/" + encodeURIComponent(a.id) + "?service=" + a.service, "_blank");
   } else {
     window.open(SERVICES[a.service].url, "_blank");
-    toast("Session server belum terhubung — membuka " + SERVICES[a.service].label + " di tab baru.");
+    toast("Session server belum terhubung, membuka " + SERVICES[a.service].label + " di tab baru.");
   }
 }
 
@@ -81,49 +81,52 @@ function renderAccounts() {
   const cfg = SERVICES[service];
   $("#accounts-title").firstChild.textContent =
     (view === "favorites" ? "Favorite " : "") + cfg.label + " Accounts ";
-  $("#accounts-sub").textContent = "Manage your " + cfg.label + " accounts in one place.";
-  for (const [k, c] of Object.entries(SERVICES)) {
+  $("#accounts-sub").textContent = "Semua akun " + cfg.label + " kamu dalam satu tempat.";
+  for (const k of Object.keys(SERVICES)) {
     $("#count-" + k).textContent = state.accounts.filter((a) => a.service === k).length;
   }
   $("#accounts-count").textContent = state.accounts.filter((a) => a.service === service).length;
-  document.querySelectorAll("#service-tabs .tab").forEach((t) =>
-    t.classList.toggle("active", t.dataset.service === service)
-  );
+  document.querySelectorAll("#service-tabs .seg").forEach((t) => {
+    const on = t.dataset.service === service;
+    t.classList.toggle("active", on);
+    t.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  $("#add-row-service").textContent = cfg.label;
+  $("#add-row").style.display = view === "accounts" ? "" : "none";
   const grid = $("#account-grid");
   grid.innerHTML = "";
   const list = visibleAccounts();
+  const all = state.accounts.filter((a) => a.service === service).sort((x, y) => x.order - y.order);
   for (const a of list) {
+    const takeNo = String(all.indexOf(a) + 1).padStart(2, "0");
     const card = document.createElement("article");
-    card.className = "card";
+    card.className = "card" + (a.favorite ? " favorite" : "");
     card.innerHTML =
-      '<div class="card-top"><button class="star" aria-label="favorite"></button>' +
-      '<span class="badge">' + cfg.label + "</span></div>" +
-      '<div class="card-icon icon-' + a.service + '">' + cfg.icon + "</div>" +
-      "<h3></h3><p class='svc'>" + cfg.label + "</p>";
+      '<div class="card-top"><span class="take" aria-hidden="true">' + takeNo + '</span>' +
+      '<button class="star" aria-label="Tandai favorit"></button></div>' +
+      "<h3></h3><p class='svc'></p><p class='status'></p>";
     const star = card.querySelector(".star");
     star.textContent = a.favorite ? "★" : "☆";
     star.classList.toggle("fav", a.favorite);
+    star.setAttribute("aria-pressed", a.favorite ? "true" : "false");
     star.onclick = () => { a.favorite = !a.favorite; save(); renderAccounts(); };
     card.querySelector("h3").textContent = a.name;
+    card.querySelector(".svc").textContent = cfg.label;
+    card.querySelector(".status").textContent = state.sessionUrl
+      ? "Sesi cloud: profil sendiri di server"
+      : "Sesi belum terhubung";
     const open = document.createElement("button");
-    open.className = "primary open-btn"; open.textContent = cfg.openLabel + " →";
+    open.className = "primary open-btn"; open.textContent = cfg.openLabel;
     open.onclick = () => openAccount(a);
     const links = document.createElement("div");
     links.className = "card-links";
-    const ren = document.createElement("button"); ren.textContent = "✎ Rename";
+    const ren = document.createElement("button"); ren.textContent = "Rename";
     ren.onclick = () => renameAccount(a);
-    const del = document.createElement("button"); del.textContent = "⌫ Remove";
+    const del = document.createElement("button"); del.textContent = "Remove";
     del.onclick = () => removeAccount(a);
     links.append(ren, del);
     card.append(open, links);
     grid.append(card);
-  }
-  if (view === "accounts") {
-    const add = document.createElement("button");
-    add.className = "add-card";
-    add.innerHTML = '<span class="plus">+</span><b>Add Account</b><small>Add another ' + cfg.label + " account</small>";
-    add.onclick = addAccount;
-    grid.append(add);
   }
   $("#accounts-empty").hidden = list.length > 0;
 }
@@ -177,7 +180,7 @@ async function renameAccount(a) {
   if (name) { a.name = name; save(); renderAccounts(); }
 }
 function removeAccount(a) {
-  if (!confirm("Remove " + a.name + "? Kartu akun dihapus dari Flowin — akun " + SERVICES[a.service].label + "-nya sendiri tidak terpengaruh.")) return;
+  if (!confirm("Remove " + a.name + "? Kartu akun dihapus dari Flowin, akun " + SERVICES[a.service].label + "-nya sendiri tidak terpengaruh.")) return;
   state.accounts = state.accounts.filter((x) => x.id !== a.id);
   save(); renderAccounts();
 }
@@ -193,7 +196,7 @@ function renderPrompts() {
     const row = document.createElement("div"); row.className = "row";
     const copy = document.createElement("button"); copy.className = "secondary"; copy.textContent = "Copy";
     copy.onclick = async () => { await navigator.clipboard.writeText(p.body); toast("Prompt disalin."); };
-    const toScene = document.createElement("button"); toScene.className = "secondary"; toScene.textContent = "→ Jadikan adegan";
+    const toScene = document.createElement("button"); toScene.className = "secondary"; toScene.textContent = "Jadikan adegan";
     toScene.onclick = () => addScene(p.title, p.body);
     const del = document.createElement("button"); del.className = "danger"; del.textContent = "Delete";
     del.onclick = () => { state.prompts = state.prompts.filter((x) => x.id !== p.id); save(); renderPrompts(); };
@@ -203,7 +206,7 @@ function renderPrompts() {
 }
 async function addPrompt() {
   const inputs = await dialog("Add Prompt", [
-    { key: "title", label: "Judul", placeholder: "cth. Marble race — start" },
+    { key: "title", label: "Judul", placeholder: "cth. Marble race, start" },
     { key: "body", label: "Isi prompt", textarea: true, placeholder: "Tulis prompt Flow di sini..." },
   ]);
   if (!inputs) return;
@@ -224,7 +227,7 @@ function renderScenes() {
     const el = document.createElement("div"); el.className = "item";
     const acc = state.accounts.find((a) => a.id === s.accountId);
     el.innerHTML = "<h3></h3><p></p><span class='badge'></span> <span class='badge'></span>";
-    el.querySelector("h3").textContent = "Scene " + (i + 1) + " — " + s.title;
+    el.querySelector("h3").textContent = "Scene " + (i + 1) + ", " + s.title;
     el.querySelector("p").textContent = s.prompt;
     const badges = el.querySelectorAll(".badge");
     badges[0].textContent = acc ? acc.name : "Belum ditugaskan";
@@ -282,9 +285,10 @@ function setView(v) {
   if (v === "tts") renderTtsAccounts();
 }
 document.querySelectorAll(".nav-btn").forEach((b) => (b.onclick = () => setView(b.dataset.view)));
-document.querySelectorAll("#service-tabs .tab").forEach((t) => (t.onclick = () => { service = t.dataset.service; renderAccounts(); }));
+document.querySelectorAll("#service-tabs .seg").forEach((t) => (t.onclick = () => { service = t.dataset.service; renderAccounts(); }));
 $("#search").oninput = (e) => { query = e.target.value; renderAccounts(); };
 $("#add-account-btn").onclick = addAccount;
+$("#add-row").onclick = addAccount;
 $("#add-prompt-btn").onclick = addPrompt;
 $("#add-scene-btn").onclick = () => addScene("", "");
 $("#tts-copy").onclick = async () => { await navigator.clipboard.writeText($("#tts-text").value); toast("Naskah disalin."); };

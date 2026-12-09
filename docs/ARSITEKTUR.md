@@ -59,13 +59,13 @@ HP (browser)
    (Settings → Session server URL).
 
 Kalau gerbang 1 gagal karena IP server diblokir Google, alternatifnya bukan
-memaksa — tapi menjalankan session server di jaringan rumah (perangkat kecil
+memaksa, tapi menjalankan session server di jaringan rumah (perangkat kecil
 always-on) atau memakai penyedia cloud-browser dengan IP residensial. Keputusan
 diambil dari hasil tes, bukan asumsi.
 
 ## Catatan keamanan operasional
 
-- Folder `profiles/` berisi cookie sesi login — perlakukan seperti password:
+- Folder `profiles/` berisi cookie sesi login, perlakukan seperti password:
   enkripsi disk, backup terenkripsi, jangan commit ke git (sudah di `.gitignore`).
 - Jangan menjalankan sesi dari IP yang berganti-ganti per akun.
 - Flow/ElevenLabs dipakai lewat UI resminya di dalam sesi; Flowin tidak

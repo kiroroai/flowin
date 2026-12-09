@@ -1,4 +1,4 @@
-# Flowin session server — SCAFFOLD untuk gerbang tes (lihat docs/ARSITEKTUR.md).
+# Flowin session server, SCAFFOLD untuk gerbang tes (lihat docs/ARSITEKTUR.md).
 # Satu service contoh per akun. Untuk akun berikutnya, duplikasi blok service
 # dengan ACCOUNT_ID dan port berbeda, masing-masing volume profil sendiri.
 # JANGAN membuka port ini langsung ke internet: letakkan di belakang reverse
