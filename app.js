@@ -73,8 +73,9 @@ function openAccount(a) {
     // The pasted base may carry query params (e.g. ?token=...); merge them
     // properly instead of gluing the path behind them.
     try {
-      const u = new URL(base + "/session/" + encodeURIComponent(a.id));
-      for (const [k, v] of new URL(base).searchParams) u.searchParams.set(k, v);
+      const bu = new URL(base);
+      const u = new URL(bu.origin + bu.pathname.replace(/\/$/, "") + "/session/" + encodeURIComponent(a.id));
+      for (const [k, v] of bu.searchParams) u.searchParams.set(k, v);
       u.searchParams.set("service", a.service);
       window.open(u.toString(), "_blank");
     } catch { window.open(base + "/session/" + encodeURIComponent(a.id) + "?service=" + a.service, "_blank"); }
