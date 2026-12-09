@@ -1,0 +1,19 @@
+# Flowin session server — SCAFFOLD untuk gerbang tes (lihat docs/ARSITEKTUR.md).
+# Satu service contoh per akun. Untuk akun berikutnya, duplikasi blok service
+# dengan ACCOUNT_ID dan port berbeda, masing-masing volume profil sendiri.
+# JANGAN membuka port ini langsung ke internet: letakkan di belakang reverse
+# proxy + auth (mis. Caddy + Cloudflare Access).
+services:
+  flowin-session-template:
+    image: lscr.io/linuxserver/chromium:latest
+    container_name: flowin-session-ACCOUNT_ID
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Jakarta
+    volumes:
+      - ./profiles/ACCOUNT_ID:/config
+    ports:
+      - "127.0.0.1:3000:3000" # web UI sesi (localhost saja; proxy yang meneruskan)
+    shm_size: "1gb"
+    restart: unless-stopped

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flowin — Flow & ElevenLabs Account Manager</title>
+<meta name="description" content="Flowin: kelola banyak akun Google Flow dan ElevenLabs dari HP, dengan sesi browser terisolasi per akun.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">F</span><span>FLOWIN</span><span class="ver">v0.1</span></div>
+    <nav>
+      <div class="side-label">WORKSPACE</div>
+      <button data-view="accounts" class="nav-btn active">▦ <span>Accounts</span></button>
+      <button data-view="favorites" class="nav-btn">☆ <span>Favorites</span></button>
+      <button data-view="prompts" class="nav-btn">▤ <span>Prompt Library</span></button>
+      <button data-view="storyboard" class="nav-btn">▣ <span>Storyboard</span></button>
+      <button data-view="tts" class="nav-btn">♪ <span>Flowin TTS</span></button>
+      <div class="side-label">GENERAL</div>
+      <button data-view="settings" class="nav-btn">⚙ <span>Settings</span></button>
+    </nav>
+    <div class="side-bottom">
+      <div class="session-note"><b>Mode sesi:</b><br>Cloud session belum terhubung.<br>Tombol Open sementara membuka layanan di tab baru.</div>
+      <div class="profile-chip"><span class="avatar-dot">F</span><div><b>Flowin</b><br><small>Local profile</small></div></div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <!-- ACCOUNTS -->
+    <section id="view-accounts" class="view active">
+      <header class="page-head">
+        <div>
+          <div class="eyebrow">WORKSPACE / ACCOUNTS</div>
+          <h1 id="accounts-title">Google Flow Accounts <span id="accounts-count" class="count-badge"></span></h1>
+          <p id="accounts-sub">Manage your Google Flow accounts in one place.</p>
+        </div>
+        <div class="head-actions">
+          <label class="search">⌕ <input id="search" type="search" placeholder="Search accounts..."></label>
+          <button id="add-account-btn" class="primary">+ Add Account</button>
+        </div>
+      </header>
+      <div class="service-tabs" id="service-tabs">
+        <button data-service="flow" class="tab active"><span class="dot dot-flow"></span>Google Flow <b id="count-flow"></b></button>
+        <button data-service="elevenlabs" class="tab"><span class="dot dot-el"></span>ElevenLabs <b id="count-elevenlabs"></b></button>
+      </div>
+      <div class="grid" id="account-grid"></div>
+      <p class="empty" id="accounts-empty" hidden>Belum ada akun yang cocok. Coba kata kunci lain atau tambah akun baru.</p>
+    </section>
+
+    <!-- PROMPT LIBRARY -->
+    <section id="view-prompts" class="view">
+      <header class="page-head"><div>
+        <div class="eyebrow">WORKSPACE / PROMPT LIBRARY</div>
+        <h1>Prompt Library</h1><p>Simpan prompt Flow terbaikmu, pakai ulang untuk tiap video.</p>
+      </div><button class="primary" id="add-prompt-btn">+ Add Prompt</button></header>
+      <div class="list" id="prompt-list"></div>
+      <p class="empty" id="prompts-empty" hidden>Belum ada prompt tersimpan.</p>
+    </section>
+
+    <!-- STORYBOARD -->
+    <section id="view-storyboard" class="view">
+      <header class="page-head"><div>
+        <div class="eyebrow">WORKSPACE / STORYBOARD</div>
+        <h1>Storyboard</h1><p>Susun adegan video, tugaskan tiap adegan ke akun Flow yang idle.</p>
+      </div><button class="primary" id="add-scene-btn">+ Add Scene</button></header>
+      <div class="list" id="scene-list"></div>
+      <p class="empty" id="scenes-empty" hidden>Belum ada adegan. Tambah adegan pertama untuk project YouTube berikutnya.</p>
+    </section>
+
+    <!-- TTS -->
+    <section id="view-tts" class="view">
+      <header class="page-head"><div>
+        <div class="eyebrow">WORKSPACE / TTS</div>
+        <h1>Flowin TTS</h1><p>Tulis naskah voice-over di sini, lalu generate suaranya di sesi ElevenLabs akun pilihanmu.</p>
+      </div></header>
+      <div class="panel">
+        <label class="field">Akun ElevenLabs
+          <select id="tts-account"></select>
+        </label>
+        <label class="field">Naskah
+          <textarea id="tts-text" rows="7" placeholder="Tulis naskah voice-over di sini..."></textarea>
+        </label>
+        <div class="row">
+          <button class="secondary" id="tts-preview">▶ Preview (suara HP)</button>
+          <button class="primary" id="tts-open">Open ElevenLabs →</button>
+          <button class="secondary" id="tts-copy">Copy naskah</button>
+        </div>
+        <p class="hint">Preview memakai suara bawaan HP (gratis, untuk cek isi naskah). Suara final tetap digenerate di ElevenLabs agar kualitasnya sesuai akun Pro kamu.</p>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view">
+      <header class="page-head"><div>
+        <div class="eyebrow">GENERAL / SETTINGS</div>
+        <h1>Settings</h1><p>Data Flowin (daftar akun, prompt, storyboard) tersimpan lokal di browser HP kamu.</p>
+      </div></header>
+      <div class="panel">
+        <h2>Cloud Session Server</h2>
+        <p class="hint">URL session server (diisi setelah server Flowin dipasang — lihat <code>docs/ARSITEKTUR.md</code> di repo). Kalau terisi, tombol Open akan membuka sesi browser terisolasi per akun, bukan tab biasa.</p>
+        <label class="field">Session server URL
+          <input id="session-url" type="url" placeholder="https://session.flowin.example">
+        </label>
+        <button class="primary" id="save-settings">Save</button>
+        <hr>
+        <h2>Data</h2>
+        <div class="row">
+          <button class="secondary" id="export-data">Export JSON</button>
+          <button class="danger" id="reset-data">Reset semua data</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottombar">
+    <button data-view="accounts" class="nav-btn active">▦<small>Accounts</small></button>
+    <button data-view="favorites" class="nav-btn">☆<small>Favorites</small></button>
+    <button data-view="prompts" class="nav-btn">▤<small>Prompts</small></button>
+    <button data-view="storyboard" class="nav-btn">▣<small>Board</small></button>
+    <button data-view="tts" class="nav-btn">♪<small>TTS</small></button>
+    <button data-view="settings" class="nav-btn">⚙<small>Settings</small></button>
+  </nav>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog" class="dialog-box">
+    <h2 id="dlg-title">Add</h2>
+    <div id="dlg-fields"></div>
+    <p class="dialog-error" id="dlg-error" hidden></p>
+    <div class="row end">
+      <button class="secondary" value="cancel" formnovalidate>Cancel</button>
+      <button class="primary" id="dlg-ok" value="ok">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

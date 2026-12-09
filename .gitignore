@@ -1,0 +1,3 @@
+session-server/profiles/
+*.log
+.DS_Store
