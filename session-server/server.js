@@ -13,6 +13,7 @@
 // profiles are secrets (never commit, encrypt the disk they live on).
 
 const http = require("http");
+const https = require("https");
 const fs = require("fs");
 const path = require("path");
 const { spawn } = require("child_process");
@@ -93,12 +94,17 @@ async function startSession(accountId, service) {
     const debugPort = nextDebugPort++;
     const profileDir = path.join(PROFILES, accountId);
     fs.mkdirSync(profileDir, { recursive: true });
-    const proc = spawn(CHROME, [
+    const chromeArgs = [
       "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
       `--remote-debugging-port=${debugPort}`, "--remote-debugging-address=127.0.0.1",
       `--user-data-dir=${profileDir}`, `--window-size=${WIDTH},${HEIGHT}`,
       "--no-first-run", "--no-default-browser-check", "about:blank",
-    ], { stdio: "ignore" });
+    ];
+    // Some hosts route all egress through an HTTP proxy (this VM does);
+    // Chromium does not reliably inherit it, so pass it explicitly.
+    const proxy = process.env.FLOWIN_PROXY || process.env.HTTPS_PROXY || process.env.https_proxy;
+    if (proxy) chromeArgs.push(`--proxy-server=${proxy}`);
+    const proc = spawn(CHROME, chromeArgs, { stdio: "ignore" });
     const s = { proc, debugPort, cdp: null, viewers: new Set(), lastActive: Date.now() };
     sessions.set(accountId, s);
     // wait for the debug endpoint
@@ -208,7 +214,7 @@ const c = (document.cookie.match(/acct=([^;]+)/) || [])[1] || "(kosong)";
 document.getElementById("out").textContent = "cookie=" + c + " local=" + (localStorage.getItem("acct") || "(kosong)");
 </script></body>`;
 
-const server = http.createServer(async (req, res) => {
+const requestHandler = async (req, res) => {
   const url = new URL(req.url, "http://x");
   const send = (code, body, type = "application/json") => { res.writeHead(code, { "content-type": type }); res.end(typeof body === "string" ? body : JSON.stringify(body)); };
   if (url.pathname === "/health") return send(200, { ok: true, live: [...sessions.keys()] });
@@ -229,7 +235,13 @@ const server = http.createServer(async (req, res) => {
   if (mSess && req.method === "DELETE") return send(200, { stopped: await stopSession(mSess[1]) });
   if (url.pathname === "/sessions") return send(200, { live: [...sessions.entries()].map(([id, s]) => ({ id, viewers: s.viewers.size, lastActive: s.lastActive })) });
   return send(404, { error: "not found" });
-});
+};
+
+// Optional HTTPS: set FLOWIN_CERT/FLOWIN_KEY (e.g. a self-signed pair when
+// the server is exposed through a plain-TCP tunnel such as bore).
+const server = (process.env.FLOWIN_CERT && process.env.FLOWIN_KEY)
+  ? https.createServer({ cert: fs.readFileSync(process.env.FLOWIN_CERT), key: fs.readFileSync(process.env.FLOWIN_KEY) }, requestHandler)
+  : http.createServer(requestHandler);
 
 const wss = new WebSocket.Server({ noServer: true });
 server.on("upgrade", async (req, socket, head) => {

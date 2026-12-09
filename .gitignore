@@ -3,3 +3,4 @@ session-server/node_modules/
 *.log
 .DS_Store
 .token-local
+*.pem
